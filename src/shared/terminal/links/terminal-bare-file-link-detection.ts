@@ -81,7 +81,7 @@ function readBareLocationPrefix(
     readBareFortranLinePrefix(token, lineText, range.startIndex) ??
     BARE_TEST_NODE_ID_FILE.exec(token)?.[1] ??
     BARE_R_SOURCE_REFERENCE_FILE.exec(token)?.[1] ??
-    readBareZshErrorFile(token, lineText, range.endIndex)
+    readBareZshErrorFile(token, lineText, range.startIndex, range.endIndex)
   return location
     ? { text: location, startIndex: range.startIndex, endIndex: range.startIndex + location.length }
     : null
