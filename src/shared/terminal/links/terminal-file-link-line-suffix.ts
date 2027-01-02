@@ -4,6 +4,7 @@ import type { ParsedTerminalFileLink } from './terminal-links'
 import { withFileLabelLocation } from './terminal-file-link-file-label-location'
 import { createLineEndLocationReader } from './terminal-file-link-line-end-location'
 import { withoutRspecExampleId } from './terminal-rspec-example-id'
+import { withZshBuiltinLine } from './terminal-zsh-builtin-line'
 
 // Python `File "path", line 42` (tracemalloc `lineno 42`); PyYAML `in "path", line 12, column 5`;
 // Ansible `in 'path': line 12, column 5`; VCS `"path", 12:`;
@@ -378,6 +379,7 @@ export function createTerminalLineSuffixReader(
       return link
     }
     let resolved = withoutRspecExampleId(link, lineText)
+    resolved = withZshBuiltinLine(resolved, lineText)
     resolved = withOdinLocationSuffix(resolved, lineText)
     resolved = withLineBeforePath(resolved, lineText)
     resolved = withQuotedLineSuffix(resolved, lineText)

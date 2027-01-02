@@ -161,6 +161,28 @@ describe('terminal path helpers', () => {
     ])
   })
 
+  it('links the script and line of an error from a zsh built-in command', () => {
+    const links = (text: string) =>
+      extractTerminalFileLinks(text).map(({ pathText, line }) => [pathText, line])
+    const error = 'no such file or directory'
+    expect(links(`deploy.sh:cd:3: ${error}: build`)).toEqual([['deploy.sh', 3]])
+    expect(links(`./bin/deploy.sh:cd:3: ${error}: build`)).toEqual([['./bin/deploy.sh', 3]])
+    expect(links('./deploy.sh:[:5: unknown condition: -x')).toEqual([['./deploy.sh', 5]])
+    expect(allReadings(`./my bin/deploy it.sh:cd:3: ${error}: build`)).toContainEqual(
+      expect.objectContaining({ displayText: './my bin/deploy it.sh', endIndex: 21, line: 3 })
+    )
+    // A script's own `source ./env.sh` puts that file in front, but the line is the script's.
+    expect(links('./env.sh:source:4: permission denied: ./env.sh')).toEqual([
+      ['./env.sh', null],
+      ['./env.sh', null]
+    ])
+    // Text that only looks similar: a grep match with and without line numbers, a prefix, and no message.
+    expect(links('./notes.txt:5:cd:3: x')).toEqual([['./notes.txt', 5]])
+    expect(links('compose.yml:port:80: web')).toEqual([])
+    expect(links('web:deploy.sh:cd:3: x')).toEqual([])
+    expect(links('deploy.sh:cd:3 ./deploy.sh:cd:3')).toEqual([['./deploy.sh', null]])
+  })
+
   it('opens a pip requirement error at the line before the path', () => {
     expect(extractTerminalFileLinks('    ^ (from line 3 of requirements.txt)')).toMatchObject([
       { pathText: 'requirements.txt', line: 3, column: null }

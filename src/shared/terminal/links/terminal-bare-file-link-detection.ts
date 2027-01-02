@@ -11,6 +11,7 @@ import { readFortranColumnSuffix } from './terminal-file-link-line-suffix'
 import { createLsListingMarkClassifier } from './terminal-ls-listing-line'
 import { readGrepContextLineLinks } from './terminal-grep-context-line-link'
 import type { ParsedTerminalFileLink, TerminalFileLinkReadings } from './terminal-links'
+import { readBareZshErrorFile } from './terminal-zsh-builtin-line'
 
 // Match VS Code separators except colon, which belongs to the existing line/column suffix parser.
 const WORD_TOKEN_REGEX = new RegExp(
@@ -68,8 +69,8 @@ function readBareFortranLinePrefix(
     : undefined
 }
 
-// grep prints `file:line:match`, gfortran before 5.0 `file:line.column:` and R `file#line`; test only the
-// prefix against other paths.
+// grep prints `file:line:match`, gfortran before 5.0 `file:line.column:`, R `file#line` and zsh
+// `file:command:line:`; test only the prefix against other paths.
 function readBareLocationPrefix(
   range: DetectedTerminalFileLinkRange,
   lineText: string
@@ -79,7 +80,8 @@ function readBareLocationPrefix(
     BARE_LOCATION_BEFORE_CONTENT.exec(token)?.[1] ??
     readBareFortranLinePrefix(token, lineText, range.startIndex) ??
     BARE_TEST_NODE_ID_FILE.exec(token)?.[1] ??
-    BARE_R_SOURCE_REFERENCE_FILE.exec(token)?.[1]
+    BARE_R_SOURCE_REFERENCE_FILE.exec(token)?.[1] ??
+    readBareZshErrorFile(token, lineText, range.endIndex)
   return location
     ? { text: location, startIndex: range.startIndex, endIndex: range.startIndex + location.length }
     : null
